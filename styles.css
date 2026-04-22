@@ -95,13 +95,13 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sample-list li {
   background: #fff;
   border-radius: 12px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   box-shadow: 0 6px 12px rgba(15, 23, 42, 0.06);
 }
 
@@ -120,13 +120,14 @@ body {
 .sample-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 16px;
+  gap: 4px 12px;
 }
 
 .sample-meta {
   margin: 0;
   color: #6b7280;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .status {

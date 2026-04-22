@@ -24,7 +24,6 @@ const dom = {
   minPrice: document.getElementById("minPrice"),
   medianPrice: document.getElementById("medianPrice"),
   updatedAt: document.getElementById("updatedAt"),
-  sampleCount: document.getElementById("sampleCount"),
   sampleList: document.getElementById("sampleList"),
   trendChart: document.getElementById("trendChart"),
   statusText: document.getElementById("statusText"),
@@ -260,8 +259,6 @@ async function loadPrices() {
     dom.minPrice.textContent = `${stats.min.toFixed(2)} 元`;
     dom.medianPrice.textContent = `${stats.median.toFixed(2)} 元`;
     dom.updatedAt.textContent = new Date().toLocaleString("zh-CN");
-    dom.sampleCount.textContent = String(filtered.length);
-
     renderSamples(filtered);
     const history = upsertHistoryEntry(stats.avg);
     renderTrendChart(history);
