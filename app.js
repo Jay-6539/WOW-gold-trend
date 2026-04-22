@@ -169,12 +169,14 @@ function renderSamples(items) {
     .map(
       (item) => `
       <li>
-        <p class="sample-title">${item.title}</p>
-        <p class="sample-meta">
-          价格：${Number(item.price).toFixed(2)} 元 /
-          ${item.pernum} ${item.unit} ｜ 折算 1万金：
-          ${item.pricePerTenThousand.toFixed(2)} 元
-        </p>
+        <div class="sample-grid">
+          <p class="sample-meta">
+            价格：${Number(item.price).toFixed(2)} 元 / ${item.pernum} ${item.unit}
+          </p>
+          <p class="sample-meta">
+            折算 1万金：${item.pricePerTenThousand.toFixed(2)} 元
+          </p>
+        </div>
       </li>
     `
     )

@@ -117,10 +117,16 @@ body {
   font-weight: 600;
 }
 
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+}
+
 .sample-meta {
   margin: 0;
   color: #6b7280;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .status {
