@@ -11,6 +11,8 @@ const CONFIG = {
   pubKey: "5c2c538a3937c6db2d04bce3d03bbe88bl",
 };
 
+const apiProxyUrl = `https://corsproxy.io/?${encodeURIComponent(CONFIG.apiUrl)}`;
+
 const dom = {
   avgPrice: document.getElementById("avgPrice"),
   minPrice: document.getElementById("minPrice"),
@@ -56,7 +58,7 @@ function buildHeaders(payload) {
 async function fetchPage(pageNum) {
   const payload = buildPayload(pageNum);
   const headers = buildHeaders(payload);
-  const response = await fetch(CONFIG.apiUrl, {
+  const response = await fetch(apiProxyUrl, {
     method: "POST",
     headers: {
       "content-type": "application/json",
