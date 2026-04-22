@@ -11,10 +11,7 @@ const CONFIG = {
   pubKey: "5c2c538a3937c6db2d04bce3d03bbe88bl",
 };
 
-const PROXY_BUILDERS = [
-  (url) => `https://cors.isomorphic-git.org/${url}`,
-  (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-];
+const WORKER_PROXY_URL = "https://purple-truth-c862.jie6539.workers.dev/proxy";
 
 const REQUEST_TIMEOUT_MS = 12000;
 
@@ -74,37 +71,26 @@ async function fetchPage(pageNum) {
   const payload = buildPayload(pageNum);
   const headers = buildHeaders(payload);
 
-  let lastError = null;
-  for (let i = 0; i < PROXY_BUILDERS.length; i += 1) {
-    const proxyUrl = PROXY_BUILDERS[i](CONFIG.apiUrl);
-    try {
-      const response = await fetchWithTimeout(proxyUrl, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "lb-timestamp": String(headers.timestamp),
-          "lb-sign": headers.sign,
-        },
-        body: JSON.stringify(payload),
-      });
+  const response = await fetchWithTimeout(WORKER_PROXY_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "lb-timestamp": String(headers.timestamp),
+      "lb-sign": headers.sign,
+    },
+    body: JSON.stringify(payload),
+  });
 
-      if (!response.ok) {
-        throw new Error(`接口请求失败 (${response.status})`);
-      }
-
-      const data = await response.json();
-      if (data.code !== 0) {
-        throw new Error(data.msg || "接口返回异常");
-      }
-
-      return data.body?.results ?? [];
-    } catch (error) {
-      lastError = error;
-      updateStatus(`代理 ${i + 1} 请求失败，正在切换...`);
-    }
+  if (!response.ok) {
+    throw new Error(`接口请求失败 (${response.status})`);
   }
 
-  throw lastError || new Error("接口请求失败");
+  const data = await response.json();
+  if (data.code !== 0) {
+    throw new Error(data.msg || "接口返回异常");
+  }
+
+  return data.body?.results ?? [];
 }
 
 function toPricePerTenThousand(item) {
