@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WOW 时光服 4区联盟金价监控</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <div>
+          <h1>WOW 时光服 4区联盟金价监控</h1>
+          <p class="subtitle">数据源：7881</p>
+        </div>
+        <button id="refreshBtn" class="primary-btn">刷新</button>
+      </header>
+
+      <section class="cards">
+        <article class="card">
+          <p class="label">均价（1万金）</p>
+          <p class="value" id="avgPrice">--</p>
+        </article>
+        <article class="card">
+          <p class="label">最低价（1万金）</p>
+          <p class="value" id="minPrice">--</p>
+        </article>
+        <article class="card">
+          <p class="label">中位数（1万金）</p>
+          <p class="value" id="medianPrice">--</p>
+        </article>
+      </section>
+
+      <section class="meta">
+        <div>服务器：<span id="serverInfo">时光IV(PvP)4区</span></div>
+        <div>阵营：<span id="campInfo">联盟</span></div>
+        <div>更新时间：<span id="updatedAt">--</span></div>
+        <div>统计样本：<span id="sampleCount">--</span></div>
+      </section>
+
+      <section class="list">
+        <h2>最新样本</h2>
+        <ul id="sampleList" class="sample-list"></ul>
+      </section>
+
+      <section class="status">
+        <p id="statusText">准备就绪</p>
+        <p id="errorText" class="error"></p>
+      </section>
+
+      <footer class="footer">
+        <p>说明：使用 7881 接口签名请求，按“联盟”阵营过滤样本。</p>
+        <p>默认每 60 秒刷新，可手动点击“刷新”。</p>
+      </footer>
+    </main>
+  </body>
+</html>
