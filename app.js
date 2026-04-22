@@ -14,6 +14,10 @@ const CONFIG = {
 const WORKER_PROXY_URL = "https://purple-truth-c862.jie6539.workers.dev/proxy";
 
 const REQUEST_TIMEOUT_MS = 12000;
+const HISTORY_KEY = "wow_gold_trend_history";
+const HISTORY_LIMIT = 120;
+
+let trendChart = null;
 
 const dom = {
   avgPrice: document.getElementById("avgPrice"),
@@ -22,6 +26,7 @@ const dom = {
   updatedAt: document.getElementById("updatedAt"),
   sampleCount: document.getElementById("sampleCount"),
   sampleList: document.getElementById("sampleList"),
+  trendChart: document.getElementById("trendChart"),
   statusText: document.getElementById("statusText"),
   errorText: document.getElementById("errorText"),
   refreshBtn: document.getElementById("refreshBtn"),
@@ -55,6 +60,33 @@ function buildHeaders(payload) {
   const sign = md5(pubKey + JSON.stringify(payload));
 
   return { timestamp, sign };
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) {
+      return [];
+    }
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveHistory(history) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-HISTORY_LIMIT)));
+}
+
+function upsertHistoryEntry(avgPrice) {
+  const history = loadHistory();
+  history.push({
+    time: Date.now(),
+    avgPrice,
+  });
+  saveHistory(history);
+  return history;
 }
 
 async function fetchWithTimeout(url, options) {
@@ -149,6 +181,56 @@ function renderSamples(items) {
     .join("");
 }
 
+function renderTrendChart(history) {
+  if (!dom.trendChart) {
+    return;
+  }
+
+  const labels = history.map((item) =>
+    new Date(item.time).toLocaleTimeString("zh-CN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+  );
+  const values = history.map((item) => Number(item.avgPrice.toFixed(2)));
+
+  if (!trendChart) {
+    trendChart = new Chart(dom.trendChart, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "均价（1万金）",
+            data: values,
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.15)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            ticks: {
+              callback: (value) => `${value}元`,
+            },
+          },
+        },
+      },
+    });
+    return;
+  }
+
+  trendChart.data.labels = labels;
+  trendChart.data.datasets[0].data = values;
+  trendChart.update();
+}
+
 function updateStatus(message, isError = false) {
   dom.statusText.textContent = message;
   dom.errorText.textContent = isError ? message : "";
@@ -179,6 +261,8 @@ async function loadPrices() {
     dom.sampleCount.textContent = String(filtered.length);
 
     renderSamples(filtered);
+    const history = upsertHistoryEntry(stats.avg);
+    renderTrendChart(history);
     updateStatus("已更新");
   } catch (error) {
     updateStatus(error.message || "更新失败", true);
@@ -189,5 +273,6 @@ async function loadPrices() {
 
 dom.refreshBtn.addEventListener("click", loadPrices);
 
+renderTrendChart(loadHistory());
 loadPrices();
 setInterval(loadPrices, CONFIG.refreshMs);

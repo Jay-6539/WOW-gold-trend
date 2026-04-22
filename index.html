@@ -6,6 +6,7 @@
     <title>WOW 时光服 4区联盟金价监控</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -43,6 +44,13 @@
       <section class="list">
         <h2>最新样本</h2>
         <ul id="sampleList" class="sample-list"></ul>
+      </section>
+
+      <section class="list">
+        <h2>价格走势</h2>
+        <div class="chart-card">
+          <canvas id="trendChart" height="120"></canvas>
+        </div>
       </section>
 
       <section class="status">
